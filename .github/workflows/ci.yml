@@ -91,7 +91,7 @@ jobs:
 
 
   # ======================================================================
-  # E2E Cypress (Redmine 5.1.6 & 6.1.1)
+  # E2E Cypress (Redmine versions come from the matrix below)
   # ======================================================================
   e2e:
     name: E2E (Redmine ${{ matrix.redmine_version }})

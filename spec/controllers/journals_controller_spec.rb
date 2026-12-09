@@ -6,6 +6,9 @@ describe JournalsController, type: :controller, logged: :admin do
   let(:project_journal) { FactoryBot.create(:project_journal) }
 
   before { allow_any_instance_of(Project).to receive(:journalized_attribute_names).and_return([]) }
+  # Core Redmine 6.1 calls Journal#add_watcher on update, which assumes an
+  # issue journalized record. Watchers are not what this spec exercises.
+  before { allow_any_instance_of(Journal).to receive(:add_watcher) }
 
   describe "#automation_trigger_updated_deleted" do
     context "when journal is not for an issue" do

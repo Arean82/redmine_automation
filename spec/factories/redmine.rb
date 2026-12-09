@@ -136,6 +136,9 @@ FactoryBot.define do
     user
     notes { "Some notes" }
     notify { false }
+    # Redmine 6.1 calls Journal#add_watcher after create, which requires a
+    # journalized record that answers #project and #assigned_to.
+    association :journalized, factory: :issue
 
     after(:create) do |journal, evaluator|
       journal.details << create(:journal_detail, journal: journal)

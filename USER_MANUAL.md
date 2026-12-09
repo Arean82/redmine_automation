@@ -217,7 +217,8 @@ Tokens can be used in most text fields (comment, email body, web request, etc.) 
 The scheduler must be run on a recurring basis. Schedule this via cron (or a systemd timer):
 
 ```
-*/5 * * * * cd /data/redmine && RAILS_ENV=production bundle exec rake redmine_automation:run_scheduled_triggers
+# /path/to/redmine = your Redmine home directory (or $REDMINE_HOME)
+*/5 * * * * cd /path/to/redmine && RAILS_ENV=production bundle exec rake redmine_automation:run_scheduled_triggers
 ```
 
 Match the cron interval to the scheduler interval in the settings.
@@ -256,3 +257,5 @@ And a visibility setting on the role form:
 
 - **All automation rules** — see everyone's rules.
 - **Own automation rules** — see only rules the user created.
+
+Project members granted **Manage automation rules** in a project can use the full editor — including the trigger, condition and action dropdowns — without being administrators.

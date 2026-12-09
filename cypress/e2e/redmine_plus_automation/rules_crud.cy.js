@@ -50,7 +50,7 @@ describe("Rules CRUD operations", () => {
     it("edits a rule from show page", () => {
       cy.contains("Edited Rule", { timeout: 15000 }).click();
       cy.get(".contextual .icon-actions").first().click();
-      cy.get(".contextual .icon-settings").click();
+      cy.get("#context-menu .icon-settings").click();
       cy.get("#automation_rule_name").clear().type("Edited Rule in show page");
       cy.get("#automation_rule_description").clear().type("This is an edited rule in show page");
       cy.get("#automation_rule_form input[name=commit]").click();
@@ -58,9 +58,14 @@ describe("Rules CRUD operations", () => {
     });
 
     it("deletes a rule", () => {
-      cy.get(".icon-actions").first().click();
-      cy.get(".icon-del").click();
-      cy.contains("No data to display", { timeout: 15000 });
+      openNewRuleForm();
+      cy.get('input[name="automation_rule[name]"]').type("Global Rule To Delete");
+      cy.get("input[testid=submit-automation]").click();
+
+      cy.visit("/automation_rules");
+      cy.contains("tr", "Global Rule To Delete").find(".icon-actions").click();
+      cy.get("#context-menu .icon-del").click();
+      cy.get("body").should("not.contain", "Global Rule To Delete");
     });
   });
 
@@ -72,22 +77,22 @@ describe("Rules CRUD operations", () => {
 
     it("creates a new rule for a project", () => {
       openNewRuleForm();
-      cy.get('input[name="automation_rule[name]"]').type("New Rule");
+      cy.get('input[name="automation_rule[name]"]').type("Project Only Rule");
       cy.get("#automation_rule_description").type("This is a new rule");
       cy.get("input[testid=submit-automation]").click();
 
       cy.visit("/projects/test-project-1/automation_rules");
-      cy.contains("New Rule", { timeout: 15000 });
+      cy.contains("Project Only Rule", { timeout: 15000 });
     });
 
     it("checks the rule in the project", () => {
-      cy.contains("New Rule", { timeout: 15000 });
+      cy.contains("Project Only Rule", { timeout: 15000 });
       cy.contains("No data to display").should("not.exist");
     });
 
     it("checks the rule a different project", () => {
       cy.visit("/projects/test-project-2/automation_rules");
-      cy.contains("No data to display", { timeout: 15000 });
+      cy.get("body").should("not.contain", "Project Only Rule");
     });
 
     it("edits a rule from index page", () => {
@@ -102,7 +107,7 @@ describe("Rules CRUD operations", () => {
     it("edits a rule from show page", () => {
       cy.contains("Edited Rule", { timeout: 15000 }).click();
       cy.get(".contextual .icon-actions").first().click();
-      cy.get(".contextual .icon-settings").click();
+      cy.get("#context-menu .icon-settings").click();
       cy.get("#automation_rule_name").clear().type("Edited Rule in show page");
       cy.get("#automation_rule_description").clear().type("This is an edited rule in show page");
       cy.get("#automation_rule_form input[name=commit]").click();
@@ -110,9 +115,14 @@ describe("Rules CRUD operations", () => {
     });
 
     it("deletes a rule", () => {
-      cy.get(".icon-actions").first().click();
-      cy.get(".icon-del").click();
-      cy.contains("No data to display", { timeout: 15000 });
+      openNewRuleForm();
+      cy.get('input[name="automation_rule[name]"]').type("Project Rule To Delete");
+      cy.get("input[testid=submit-automation]").click();
+
+      cy.visit("/projects/test-project-1/automation_rules");
+      cy.contains("tr", "Project Rule To Delete").find(".icon-actions").click();
+      cy.get("#context-menu .icon-del").click();
+      cy.get("body").should("not.contain", "Project Rule To Delete");
     });
   });
 });

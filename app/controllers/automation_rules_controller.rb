@@ -27,10 +27,11 @@ class AutomationRulesController < ApplicationController
       @limit = per_page_option
     end
 
-    @automation_rules = @query.results_scope(like: params[:name_like])
-    @automation_rules_count = @automation_rules.count
+    scope = @query.results_scope(like: params[:name_like])
+    @automation_rules_count = scope.count
     @automation_rules_pages = Paginator.new @automation_rules_count, @limit, params["page"]
     @offset ||= @automation_rules_pages.offset
+    @automation_rules = scope.limit(@limit).offset(@offset)
 
     respond_to do |format|
       format.html { render layout: @project ? "base" : "admin" }
@@ -180,6 +181,15 @@ class AutomationRulesController < ApplicationController
   end
 
   private
+
+  # update_nodes is called from the browser editor with the session cookie, so
+  # it must not be treated as an API request (which would skip session auth and
+  # answer 403/401 instead of using the current user).
+  def api_request?
+    return false if action_name == "update_nodes"
+
+    super
+  end
 
   def node_params
     params[:nodes].map do |node|

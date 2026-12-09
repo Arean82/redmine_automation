@@ -41,20 +41,54 @@ Execute downstream actions against:
 
 ## Installation
 
-1. Clone `redmine_automation` into `/path/to/redmine/plugins/redmine_automation`:
+```bash
+cd /path/to/redmine   # your Redmine home directory (or cd $REDMINE_HOME)
+```
+
+Requires Redmine 6.0 or newer. No Node.js/npm is needed — the compiled frontend bundles ship with the plugin.
+
+1. Copy the plugin into your Redmine installation:
    ```bash
-   cd /path/to/redmine/plugins
-   git clone https://github.com/Arean82/redmine_automation.git
+   git clone https://github.com/Arean82/redmine_automation.git plugins/redmine_automation
    ```
-2. Run plugin migrations:
+   (or unpack the release archive into `plugins/redmine_automation`)
+
+2. Install the plugin's gem dependencies (`httparty`):
    ```bash
-   cd /path/to/redmine
+   bundle install
+   ```
+
+3. Run the plugin migrations:
+   ```bash
    bundle exec rake redmine:plugins:migrate RAILS_ENV=production
    ```
-3. Restart Redmine:
+
+4. Restart Redmine:
    ```bash
    sudo systemctl restart redmine
    ```
+
+5. Configure the plugin under **Administration → Plugins → Redmine Automation plugin → Configure** (see below).
+
+6. Enable the **Automation** module per project (**Project → Settings → Modules**) and grant roles the permissions `view_automation_rules` and `manage_automation_rules`.
+
+7. Schedule the background jobs — there is no internal thread, so recurring work needs cron (or a systemd timer):
+   ```cron
+   # Run scheduled automation rules (match the scheduler interval setting)
+   */5 * * * * cd /path/to/redmine && RAILS_ENV=production bundle exec rake redmine_automation:run_scheduled_triggers
+
+   # Prune audit logs older than the configured retention
+   30 2 * * * cd /path/to/redmine && RAILS_ENV=production bundle exec rake redmine_automation:purge_logs
+   ```
+
+### Uninstall
+
+```bash
+cd /path/to/redmine   # your Redmine home directory (or cd $REDMINE_HOME)
+bundle exec rake redmine:plugins:migrate NAME=redmine_automation VERSION=0 RAILS_ENV=production
+rm -rf plugins/redmine_automation
+```
+Then restart Redmine.
 
 ---
 

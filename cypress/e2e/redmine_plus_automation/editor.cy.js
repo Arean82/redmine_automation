@@ -35,10 +35,10 @@ describe("Automation editor", () => {
     openRule("Editor Rule 2");
 
     cy.contains("WHEN (trigger)").parent().find("button").contains("Add").click();
-    cy.contains("Issue created");
+    cy.get("#my-plugin-root li").contains("Issue created");
 
-    cy.contains("Issue created").parent().find("button").contains("remove").click();
-    cy.contains("Issue created").should("not.exist");
+    cy.get("#my-plugin-root li button").contains("remove").click();
+    cy.get("#my-plugin-root ul").should("not.exist");
   });
 
   it("adds an action and saves", () => {
@@ -48,9 +48,9 @@ describe("Automation editor", () => {
 
     cy.contains("THEN (action)").parent().find("select").select("COMMENT_ISSUE");
     cy.contains("THEN (action)").parent().find("button").contains("Add").click();
-    cy.contains("Comment on issue");
+    cy.get("#my-plugin-root li").contains("Comment on issue");
 
     cy.contains("Save").click();
-    cy.contains("Comment on issue");
+    cy.get("#my-plugin-root li").contains("Comment on issue");
   });
 });

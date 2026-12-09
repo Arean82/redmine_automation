@@ -16,7 +16,7 @@
     </thead>
     <tbody>
 
-    <% @automation_rules.each do |entry| %>
+    <% entries.each do |entry| %>
       <tr id="project-<%= entry.id %>" class="<%= cycle('odd', 'even') %> hascontextmenu ">
         <td class="checkbox hide-when-print"><%= check_box_tag("ids[]", entry.id, false, :id => nil, :style => 'display:none;') %></td>
         <% @query.inline_columns.each do |column| %>

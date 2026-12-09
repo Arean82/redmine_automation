@@ -4,7 +4,6 @@ class AutomationNodesController < ApplicationController
   before_action :authorize, if: -> { !User.current.admin? }
   before_action :find_automation_rule, only: [:index]
 
-  accept_api_auth :index
   helper :sort
   include SortHelper
   helper :queries
@@ -34,6 +33,14 @@ class AutomationNodesController < ApplicationController
   end
 
   private
+
+  # The editor calls this endpoint with the session cookie, never with an API
+  # key. Redmine treats any *.json request as an API request (api_request?
+  # checks params[:format]), which skips session authentication and answers 401
+  # with a browser auth challenge. Keep session authentication here.
+  def api_request?
+    false
+  end
 
   def find_automation_rule
     @automation_rule = AutomationRule.find(params[:automation_rule_id])

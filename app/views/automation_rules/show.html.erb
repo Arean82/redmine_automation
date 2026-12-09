@@ -1,8 +1,23 @@
 <%
   attrs = @automation_rule.attributes
-  attrs["project_id"] = params[:project_id]
+  attrs["project_id"] = @project&.id
   attrs["plugin_edition"] = "pro"
+
+  context_menu_items = safe_join(
+    [
+      check_box_tag('ids[]', @automation_rule.id, false, id: nil, style: 'display:none;'),
+      link_to_context_menu
+    ]
+  )
 %>
-<div id="my-plugin-root" data-automation-rule="<%= attrs.to_json %>"></div>
+<div class="contextual">
+  <%= content_tag :form, context_menu_items,
+                  class: 'hascontextmenu',
+                  data: {cm_url: context_menu_automation_rules_path(project_id: params[:project_id])} %>
+</div>
+
+<%= tag.div '', id: 'my-plugin-root', data: {automation_rule: attrs.to_json} %>
+
+<%= context_menu %>
 
 <%= javascript_include_tag 'redmine_automation_bundle', plugin: :redmine_automation %>
