@@ -1,4 +1,9 @@
 class AutomationTriggersController < ApplicationController
+  accept_api_auth :available_monitored_fields, :available_projects, :available_statuses,
+                  :available_trackers, :available_filters, :filter_conditions, :available_values,
+                  :available_users, :user_fields, :available_user_roles, :available_user_groups,
+                  :available_tokens, :available_values_with_tokens, :available_time_entry_activities,
+                  :available_users_with_fields
   before_action :authorize_global
 
   def available_monitored_fields
