@@ -113,6 +113,9 @@ Configure global engine behavior under **Administration → Plugins → Redmine 
 
 **Fixed**
 
+- **Comment deletion trigger** — `IssueCommentDeleted` never fired on Redmine 6.0, where the journal is destroyed; works on 6.0 and 6.1.
+- **Editor bundles** — registered at boot when the asset manifest lacks them, so the editor loads after a plugin copy.
+
 - **Editor authentication** — the editor's `.json` endpoints (`automation_nodes`, `update_nodes`) were treated as REST API calls, so Redmine skipped the session and answered `401` with a `WWW-Authenticate` challenge. Browsers showed a repeated username/password prompt and saving a rule failed with `403`. They now use session authentication; the endpoints keep working for API-key clients where an API is intended.
 - **`IssueCommentDeleted` trigger** — never fired. Core Redmine keeps the journal record when its notes are cleared, so the previous `persisted?` guard returned early on every update. The trigger now fires when a journal that had notes is saved with blank notes.
 - **Rule show page** — the rule payload is rendered escaped, and the page provides the contextual actions menu (open, pipelines, edit, copy, enable/disable, delete).
