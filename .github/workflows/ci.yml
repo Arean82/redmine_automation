@@ -129,6 +129,9 @@ jobs:
           bundle config set --local without 'development test'
           bundle install --jobs 4 --retry 3
 
+      - name: Set secret key base
+        run: echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> $GITHUB_ENV
+
       - name: Migrate and load default data
         working-directory: redmine
         run: |
