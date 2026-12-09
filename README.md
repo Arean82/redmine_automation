@@ -107,6 +107,33 @@ Configure global engine behavior under **Administration → Plugins → Redmine 
 
 ---
 
+## Changelog
+
+### 1.0.1
+
+**Fixed**
+
+- **Editor authentication** — the editor's `.json` endpoints (`automation_nodes`, `update_nodes`) were treated as REST API calls, so Redmine skipped the session and answered `401` with a `WWW-Authenticate` challenge. Browsers showed a repeated username/password prompt and saving a rule failed with `403`. They now use session authentication; the endpoints keep working for API-key clients where an API is intended.
+- **`IssueCommentDeleted` trigger** — never fired. Core Redmine keeps the journal record when its notes are cleared, so the previous `persisted?` guard returned early on every update. The trigger now fires when a journal that had notes is saved with blank notes.
+- **Rule show page** — the rule payload is rendered escaped, and the page provides the contextual actions menu (open, pipelines, edit, copy, enable/disable, delete).
+- **Rule list pagination** — the index action computed the page slice and discarded it; the query is now limited and offset.
+- **List partial** — renders the `entries` local it is given instead of reading the controller ivar.
+- **Payload contract** — `project_id` is sent as the numeric project id, matching the declared `number | null` frontend type.
+
+**Testing**
+
+- RSpec: 222 examples, 0 failures (plugin loaded in isolation).
+- Cypress: 15 examples, 0 failures (editor and rule CRUD suites).
+- Added request specs for the nodes endpoint (session auth, no auth challenge) and the rule show page (mount point, escaped payload, actions menu).
+
+**Documentation**
+
+- Installation documents `bundle install`, the project module and role permissions, and the cron entries required for scheduled rules and log pruning; added an uninstall section.
+- Removed a hardcoded path from the user manual and clarified who can use the editor.
+- Corrected a stale Redmine version comment in the CI workflow.
+
+---
+
 ## Author & Maintainer
 
 - **Arean Narrayan** — [arean@synorastudio.in](mailto:arean@synorastudio.in)  

@@ -24,7 +24,7 @@ Redmine::Plugin.register :redmine_automation do
   name 'Redmine Automation plugin'
   author 'Arean Narrayan'
   description 'This is an automation plugin for Redmine'
-  version '1.0.0'
+  version '1.0.1'
   url 'https://github.com/Arean82/redmine_automation'
   author_url 'https://github.com/Arean82'
 
