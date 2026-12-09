@@ -159,14 +159,19 @@ jobs:
       - name: Start Redmine
         working-directory: redmine
         run: |
-          bundle exec rails server -p 3000 -d
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:3000/login > /dev/null; then
+          bundle exec rails server -b 0.0.0.0 -p 3000 > ../server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/login > /dev/null; then
               echo "Redmine is ready."
-              break
+              exit 0
             fi
             sleep 2
           done
+          echo "Redmine did not start. Server output:"
+          cat ../server.log
+          echo "Production log:"
+          tail -50 log/production.log
+          exit 1
 
       - name: Install Cypress
         working-directory: redmine/plugins/redmine_automation
@@ -181,7 +186,7 @@ jobs:
           mkdir -p ../../../artifacts/cypress
           xvfb-run -a --server-args="-screen 0 1920x1080x24" \
             npx cypress run --e2e --browser electron \
-              --config baseUrl=http://localhost:3000 2>&1 | tee ../../../artifacts/cypress/run.log
+              --config baseUrl=http://127.0.0.1:3000 2>&1 | tee ../../../artifacts/cypress/run.log
 
       - name: Collect logs
         if: always()
