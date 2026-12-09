@@ -18,16 +18,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: redmine/plugins/redmine_automation
-
       - name: Checkout Redmine ${{ env.REDMINE_VERSION }}
         uses: actions/checkout@v4
         with:
           repository: redmine/redmine
           ref: ${{ env.REDMINE_VERSION }}
           path: redmine
+
+      - uses: actions/checkout@v4
+        with:
+          path: redmine/plugins/redmine_automation
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -93,16 +93,16 @@ jobs:
       RAILS_ENV: production
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: redmine/plugins/redmine_automation
-
       - name: Checkout Redmine ${{ matrix.redmine_version }}
         uses: actions/checkout@v4
         with:
           repository: redmine/redmine
           ref: ${{ matrix.redmine_version }}
           path: redmine
+
+      - uses: actions/checkout@v4
+        with:
+          path: redmine/plugins/redmine_automation
 
       - uses: ruby/setup-ruby@v1
         with:
