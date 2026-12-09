@@ -5,17 +5,17 @@ on:
     branches: [ main, master ]
   pull_request:
 
-env:
-  REDMINE_VERSION: '6.0.6'
-  RAILS_ENV: test
-
 jobs:
 
   # ======================================================================
-  # RSpec (native runner, no containers)
+  # RSpec (native runner)
   # ======================================================================
   redmine6_rspec:
     runs-on: ubuntu-latest
+
+    env:
+      REDMINE_VERSION: '6.0.6'
+      RAILS_ENV: test
 
     steps:
       - name: Checkout Redmine ${{ env.REDMINE_VERSION }}
@@ -32,7 +32,6 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-          bundler-cache: false
 
       - name: Configure database
         working-directory: redmine
@@ -77,9 +76,8 @@ jobs:
           name: redmine6-rspec-artifacts
           path: artifacts
 
-
   # ======================================================================
-  # E2E Cypress (native runner, no containers)
+  # E2E Cypress (native runner)
   # ======================================================================
   e2e:
     name: E2E (Redmine ${{ matrix.redmine_version }})
@@ -87,7 +85,7 @@ jobs:
 
     strategy:
       matrix:
-        redmine_version: ['6.0.6']
+        redmine_version: [ '6.0.6' ]
 
     env:
       RAILS_ENV: production
@@ -107,7 +105,6 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-          bundler-cache: false
 
       - uses: actions/setup-node@v4
         with:
@@ -126,8 +123,9 @@ jobs:
       - name: Install dependencies
         working-directory: redmine
         run: |
-          bundle config set --local without 'development test'
-          bundle install --jobs 4 --retry 3
+          # Redmine declares puma in the test group, and rails server needs it.
+          bundle config set --local without 'development'
+          BUNDLE_WITH=test bundle install --jobs 4 --retry 3
 
       - name: Set secret key base
         run: echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> $GITHUB_ENV
@@ -156,44 +154,53 @@ jobs:
             end
           '
 
-      - name: Start Redmine
-        working-directory: redmine
-        run: |
-          bundle exec rails server -b 0.0.0.0 -p 3000 > ../server.log 2>&1 &
-          for i in $(seq 1 90); do
-            if curl -fsS http://127.0.0.1:3000/login > /dev/null; then
-              echo "Redmine is ready."
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "Redmine did not start. Server output:"
-          cat ../server.log
-          echo "Production log:"
-          tail -50 log/production.log
-          exit 1
-
       - name: Install Cypress
         working-directory: redmine/plugins/redmine_automation
         run: npm ci
 
-      - name: Run Cypress
-        working-directory: redmine/plugins/redmine_automation
+      - name: Start Redmine and run Cypress
+        working-directory: redmine
         env:
           CYPRESS_CACHE_FOLDER: /home/runner/.cache/Cypress
         run: |
           set -o pipefail
-          mkdir -p ../../../artifacts/cypress
+          mkdir -p ../artifacts/cypress
+
+          nohup bundle exec rails server -b 0.0.0.0 -p 3000 > ../server.log 2>&1 &
+          server_pid=$!
+          ready=false
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/login > /dev/null; then
+              ready=true
+              break
+            fi
+            kill -0 "$server_pid" 2> /dev/null || break
+            sleep 2
+          done
+
+          if [ "$ready" != "true" ]; then
+            echo "Redmine did not start. Server output:"
+            cat ../server.log
+            echo "Production log:"
+            tail -50 log/production.log 2> /dev/null || true
+            kill "$server_pid" 2> /dev/null || true
+            exit 1
+          fi
+
+          cd plugins/redmine_automation
           xvfb-run -a --server-args="-screen 0 1920x1080x24" \
             npx cypress run --e2e --browser electron \
               --config baseUrl=http://127.0.0.1:3000 2>&1 | tee ../../../artifacts/cypress/run.log
+          status=${PIPESTATUS[0]}
+          kill "$server_pid" 2> /dev/null || true
+          exit "$status"
 
       - name: Collect logs
         if: always()
         run: |
           mkdir -p artifacts/redmine_logs
           cp redmine/log/production.log artifacts/redmine_logs/ 2>/dev/null || true
-          cp -r redmine/plugins/redmine_automation/cypress/screenshots artifacts/cypress/ 2>/dev/null || true
+          cp redmine/plugins/redmine_automation/cypress/screenshots/*.png artifacts/cypress/ 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
         if: always()
