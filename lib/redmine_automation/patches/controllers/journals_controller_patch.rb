@@ -16,11 +16,10 @@ module RedmineAutomation
 
           def automation_trigger_updated_deleted
             return unless @journal.journalized_type == "Issue"
-            # Core Redmine keeps the journal when its notes are cleared, so a
-            # successful update is still a persisted record. Treat "had notes,
-            # now has none" as the deletion of the comment.
-            return if @journal.notes_before_last_save.blank?
+            # Redmine 6.0 destroys the journal when its notes are cleared,
+            # while 6.1 keeps it and saves blank notes. Handle both.
             return unless @journal.notes.blank?
+            return if @journal.persisted? && @journal.notes_before_last_save.blank?
 
             ::AutomationNodes::Triggers::IssueCommentDeleted.trigger!(@journal.journalized)
           end
